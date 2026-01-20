@@ -79,7 +79,7 @@ export const useGameStore = create<GameState>()(
       },
 
       rollDice: async () => {
-        const { bets, isRolling, balance } = get();
+        const { bets, isRolling } = get();
         if (isRolling) return;
 
         set({ isRolling: true, lastResult: null });

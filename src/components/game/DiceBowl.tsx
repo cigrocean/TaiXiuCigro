@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useGameStore, type GameItem } from '@/store/gameStore';
 import { motion, AnimatePresence } from 'framer-motion';
 import { IconBau, IconCua, IconTom, IconCa, IconGa, IconNai } from './GameIcons';
