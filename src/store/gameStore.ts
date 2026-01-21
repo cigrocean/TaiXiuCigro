@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+
 
 export type GameItem = 'bau' | 'cua' | 'tom' | 'ca' | 'ga' | 'nai';
 export const GAME_ITEMS: GameItem[] = ['bau', 'cua', 'tom', 'ca', 'ga', 'nai'];
@@ -27,12 +27,18 @@ interface GameState {
   rollDice: () => Promise<void>;
   resetGame: () => void; // Reset balance to default
   dismissResult: () => void;
+  // Generic transaction for other games
+  transaction: (amount: number) => boolean; // Returns true if successful (enough balance)
+
+  // Fish Hunter
+  gunLevel: number;
+  upgradeGun: () => boolean;
+  resetGun: () => void;
 }
 
 const DEFAULT_BALANCE = 1000000; // 1,000,000 VND
 
 export const useGameStore = create<GameState>()(
-  persist(
     (set, get) => ({
       balance: DEFAULT_BALANCE,
       bets: {
@@ -42,7 +48,9 @@ export const useGameStore = create<GameState>()(
       displayDice: ['bau', 'bau', 'bau'],
       isRolling: false,
       history: [],
+
       lastResult: null,
+      gunLevel: 1, // Default gun level
 
       placeBet: (item, amount) => {
         const { balance, bets, isRolling } = get();
@@ -164,11 +172,37 @@ export const useGameStore = create<GameState>()(
 
       dismissResult: () => {
         set({ lastResult: null });
+      },
+
+      transaction: (amount: number) => {
+          const { balance } = get();
+          if (balance + amount < 0) return false;
+          set({ balance: balance + amount });
+          return true;
+      },
+
+      upgradeGun: () => {
+        const { balance, gunLevel } = get();
+        let cost = 0;
+        
+        // Cost to reach NEXT level
+        switch (gunLevel) {
+            case 1: cost = 50000; break;    // To Lv 2
+            case 2: cost = 200000; break;   // To Lv 3
+            case 3: cost = 1000000; break;  // To Lv 4
+            case 4: cost = 5000000; break;  // To Lv 5
+            default: return false; // Max level
+        }
+
+        if (balance < cost) return false;
+
+        set({ balance: balance - cost, gunLevel: gunLevel + 1 });
+        return true;
+      },
+
+      resetGun: () => {
+          set({ gunLevel: 1 });
       }
 
-    }),
-    {
-      name: 'bau-cua-storage',
-    }
-  )
+    })
 );
